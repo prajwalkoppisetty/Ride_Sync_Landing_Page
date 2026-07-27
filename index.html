@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RideSync — Group Intercom & Synchronized Local Music for Riders</title>
+    <meta name="description" content="Low-bandwidth group intercom and synchronized local music playback for cyclists, motorcyclists, and road convoys. Stay connected with zero data waste.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Header / Navbar -->
+    <header class="navbar-header" id="top">
+        <div class="container nav-container">
+            <a href="#top" class="brand-logo">
+                <div class="logo-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        <path d="M8 12C8 9.79086 9.79086 8 12 8C14.2091 8 16 9.79086 16 12C16 14.2091 14.2091 16 12 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                        <circle cx="12" cy="12" r="2" fill="currentColor"/>
+                        <path d="M19 8L21 6M19 16L21 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="brand-name">Ride<span>Sync</span></span>
+            </a>
+
+            <nav class="nav-links" id="navLinks">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#simulator">Live Sandbox</a>
+                <a href="#bandwidth">Bandwidth Calculator</a>
+                <a href="#architecture">Tech Stack</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="btn btn-secondary btn-sm" id="btnOpenJoinModal">Join Ride</button>
+                <button class="btn btn-primary btn-sm" id="btnOpenCreateModal">Start Ride</button>
+                <button class="hamburger-menu" id="hamburgerMenu" aria-label="Toggle navigation">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>
+                    <span>Always-On Voice Intercom + Synchronized Local Music</span>
+                </div>
+                <h1 class="hero-title">Ride Connected.<br><span class="highlight-text">Zero Data Waste.</span></h1>
+                <p class="hero-description">
+                    RideSync turns your group's phones into a low-bandwidth walkie-talkie intercom paired with pre-synced local music. No streaming buffer, no paid subscriptions, and resilient to patchy mobile signal.
+                </p>
+                <div class="hero-cta-group">
+                    <a href="#simulator" class="btn btn-primary btn-lg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3l14 9-14 9V3z"/></svg>
+                        Try Live Simulator
+                    </a>
+                    <a href="#bandwidth" class="btn btn-outline btn-lg">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+                        Bandwidth Calculator
+                    </a>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <span class="stat-value">12–48 kbps</span>
+                        <span class="stat-label">Adaptive Opus Voice</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value">100% Local</span>
+                        <span class="stat-label">Offline Music Caching</span>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="stat-value">1 DJ</span>
+                        <span class="stat-label">Single Authority Control</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hero Interactive Preview Card -->
+            <div class="hero-preview-wrapper">
+                <div class="preview-card-glow"></div>
+                <div class="hero-preview-card">
+                    <div class="preview-header">
+                        <div class="room-pill">
+                            <span class="pulse-indicator green"></span>
+                            <span>ROOM: <strong>RD7X2K</strong></span>
+                        </div>
+                        <div class="signal-pill" id="heroSignalBadge">
+                            <span class="signal-bars green"><i></i><i></i><i></i><i></i></span>
+                            <span id="heroBitrateText">Opus 32 kbps</span>
+                        </div>
+                    </div>
+
+                    <!-- Voice Intercom Status Box -->
+                    <div class="intercom-active-box">
+                        <div class="intercom-left">
+                            <div class="intercom-icon-glow">
+                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                            </div>
+                            <div class="intercom-info">
+                                <span class="intercom-title">Group Voice Channel (SFU)</span>
+                                <span class="intercom-subtitle" id="heroSpeakersCount">4 Riders Speaking Live</span>
+                            </div>
+                        </div>
+                        <div class="visualizer-mini-container">
+                            <canvas id="heroMiniVisualizer" width="80" height="32"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Synchronized Music Player Card -->
+                    <div class="music-synced-card">
+                        <div class="music-card-top">
+                            <div class="album-art-sim">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/></svg>
+                            </div>
+                            <div class="track-details">
+                                <span class="track-tag">LOCAL CACHE PLAYBACK</span>
+                                <h4 class="track-title" id="heroTrackTitle">Neon Highway - Synthwave</h4>
+                                <span class="authority-badge">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-2 5l9-11h-6l2-7l-9 11h6z"/></svg>
+                                    Authority: <strong id="heroAuthorityName">Alex (Admin)</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar-container">
+                            <div class="progress-bar-fill" id="heroProgressFill" style="width: 42%;"></div>
+                        </div>
+                        <div class="progress-time">
+                            <span id="heroCurrentTime">01:42</span>
+                            <span id="heroTotalTime">03:58</span>
+                        </div>
+
+                        <div class="volume-dual-row">
+                            <div class="volume-slider-item">
+                                <span>Voice Volume</span>
+                                <input type="range" min="0" max="100" value="85" class="custom-range" id="heroVoiceVol">
+                            </div>
+                            <div class="volume-slider-item">
+                                <span>Music Volume</span>
+                                <input type="range" min="0" max="100" value="60" class="custom-range" id="heroMusicVol">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="riders-avatars-bar">
+                        <span class="avatars-label">Active Riders:</span>
+                        <div class="avatar-stack">
+                            <div class="avatar speaking" title="Alex (Admin - DJ Authority)">A</div>
+                            <div class="avatar speaking" title="Prajwal (You)">P</div>
+                            <div class="avatar" title="Sarah">S</div>
+                            <div class="avatar" title="Marcus">M</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem vs Solution Section -->
+    <section class="section problem-solution-section" id="features">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="sub-heading">THE PROBLEM & OUR SOLUTION</span>
+                <h2 class="section-title">Built specifically for motion,<br>weak connectivity, and zero-friction rides.</h2>
+            </div>
+
+            <div class="comparison-grid">
+                <!-- Traditional Call Apps -->
+                <div class="comparison-card traditional-card">
+                    <div class="card-badge badge-danger">Traditional Call Apps (Discord / WhatsApp)</div>
+                    <ul class="comparison-list">
+                        <li>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E53E3E" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            <span><strong>Heavy Continuous Data Usage:</strong> 250+ MB/hour streaming voice and audio feeds over mobile networks.</span>
+                        </li>
+                        <li>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E53E3E" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            <span><strong>Drops in Low Signal Areas:</strong> Entire call crashes when signal dips in mountains or backcountry roads.</span>
+                        </li>
+                        <li>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E53E3E" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            <span><strong>Unsynced Music & Paywalls:</strong> Everyone plays separate Spotify apps or requires paid individual family plans.</span>
+                        </li>
+                        <li>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E53E3E" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                            <span><strong>DJ Chaos:</strong> Multiple riders fighting over aux cord or accidentally skipping songs mid-curve.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- RideSync Solution -->
+                <div class="comparison-card ridesync-card">
+                    <div class="card-badge badge-success">RideSync Solution</div>
+                    <ul class="comparison-list">
+                        <li>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A6B5D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span><strong>Ultra-Low Bandwidth Voice:</strong> Adaptive Opus codec scales between 12–48 kbps to preserve data battery.</span>
+                        </li>
+                        <li>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A6B5D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span><strong>Pre-Ride Local Caching:</strong> Download track packs over Wi-Fi ahead of time. Audio plays locally with zero stream data!</span>
+                        </li>
+                        <li>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A6B5D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span><strong>Fast ICE Auto-Reconnection:</strong> If signal drops, local music keeps playing continuously while voice reconnects in background.</span>
+                        </li>
+                        <li>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4A6B5D" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                            <span><strong>Single Authority Control:</strong> Admin delegates 1 active DJ control at a time. Simple, drama-free ride vibes.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Live Sandbox / Simulator Section -->
+    <section class="section simulator-section" id="simulator">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="sub-heading">INTERACTIVE DEMO</span>
+                <h2 class="section-title">Test the RideSync Dual-Channel Simulator</h2>
+                <p class="section-subtitle">Experience how voice intercom, local music sync, authority delegation, and adaptive bitrate behave live.</p>
+            </div>
+
+            <div class="simulator-box">
+                <div class="simulator-topbar">
+                    <div class="sim-room-info">
+                        <span class="sim-label">Active Session Code:</span>
+                        <input type="text" value="RD7X2K" readonly class="room-code-input" id="simRoomCodeInput">
+                        <button class="btn btn-secondary btn-icon-only" id="btnCopyRoomCode" title="Copy Code">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="sim-controls-group">
+                        <button class="btn btn-outline btn-sm" id="btnSimToggleVoice">
+                            <span id="simVoiceIcon">🎙️</span>
+                            <span id="simVoiceStateText">Mute Intercom</span>
+                        </button>
+                        <button class="btn btn-primary btn-sm" id="btnSimTriggerSignalDrop">
+                            <span>📡 Simulate Tunnel Signal Drop</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="simulator-main-grid">
+                    <!-- Column 1: Voice Intercom & Bitrate Monitor -->
+                    <div class="sim-col">
+                        <div class="sim-card">
+                            <div class="sim-card-header">
+                                <h3>1. Group Intercom Channel</h3>
+                                <span class="status-chip live" id="simVoiceStatusChip">CONNECTED (SFU)</span>
+                            </div>
+
+                            <div class="canvas-visualizer-wrapper">
+                                <canvas id="simSpectrumCanvas" width="380" height="100"></canvas>
+                                <div class="visualizer-overlay-info">
+                                    <span id="simVisualizerLabel">Live Opus Waveform — 32 kbps</span>
+                                </div>
+                            </div>
+
+                            <div class="signal-quality-box">
+                                <div class="box-row">
+                                    <span>Simulate Mobile Signal Strength:</span>
+                                    <strong id="simSignalLabel">Good (32 kbps)</strong>
+                                </div>
+                                <input type="range" min="1" max="3" value="2" class="custom-range range-signal" id="simSignalSlider">
+                                <div class="range-labels">
+                                    <span>Patchy (12kbps)</span>
+                                    <span>Good (32kbps)</span>
+                                    <span>Optimal (48kbps)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Synchronized Music & Authority Handoff -->
+                    <div class="sim-col">
+                        <div class="sim-card">
+                            <div class="sim-card-header">
+                                <h3>2. Shared Music Channel</h3>
+                                <span class="status-chip cached">LOCAL CACHE READY</span>
+                            </div>
+
+                            <div class="sim-player-widget">
+                                <div class="sim-player-row">
+                                    <div class="track-art">
+                                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                    </div>
+                                    <div class="sim-track-info">
+                                        <h4 id="simTrackName">Midnight Cruiser - Lo-Fi Beats</h4>
+                                        <p id="simTrackSize">3.8 MB cached • 0 KB network stream</p>
+                                    </div>
+                                    <button class="player-btn-play" id="btnSimPlayPause">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" id="simPlayIcon"><path d="M8 5v14l11-7z"/></svg>
+                                    </button>
+                                </div>
+
+                                <div class="sim-track-progress">
+                                    <div class="sim-bar-bg">
+                                        <div class="sim-bar-fill" id="simTrackProgressBar" style="width: 25%;"></div>
+                                    </div>
+                                    <div class="time-row">
+                                        <span id="simCurrentTime">00:55</span>
+                                        <span id="simTotalTime">03:40</span>
+                                    </div>
+                                </div>
+
+                                <!-- Authority Transfer Interface -->
+                                <div class="authority-management-box">
+                                    <div class="authority-header">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-2 5l9-11h-6l2-7l-9 11h6z"/></svg>
+                                        <span>Current Music Authority Holder:</span>
+                                    </div>
+                                    <div class="authority-select-grid" id="authorityRidersGrid">
+                                        <button class="rider-select-btn active" data-rider="Alex">
+                                            <span>Alex (Admin)</span>
+                                            <span class="tag-authority">DJ Authority</span>
+                                        </button>
+                                        <button class="rider-select-btn" data-rider="Prajwal">
+                                            <span>Prajwal (You)</span>
+                                        </button>
+                                        <button class="rider-select-btn" data-rider="Sarah">
+                                            <span>Sarah</span>
+                                        </button>
+                                        <button class="rider-select-btn" data-rider="Marcus">
+                                            <span>Marcus</span>
+                                        </button>
+                                    </div>
+                                    <p class="hint-text">* Only the active authority holder can skip or pause tracks.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sim-event-log-container">
+                    <div class="log-header">
+                        <span>⚡ Real-Time System Signals Log</span>
+                        <button class="btn-text-only" id="btnClearLog">Clear Log</button>
+                    </div>
+                    <div class="log-body" id="simSystemLog">
+                        <p class="log-entry"><span class="log-time">12:39:10</span> Room <strong>RD7X2K</strong> created. Admin assigned DJ authority to Alex.</p>
+                        <p class="log-entry"><span class="log-time">12:39:12</span> WebRTC SFU channel established (Opus 32 kbps adaptive bitrate).</p>
+                        <p class="log-entry"><span class="log-time">12:39:15</span> Local playlist cache verified. 12 tracks pre-synced (142 MB).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bandwidth Savings Calculator Section -->
+    <section class="section bandwidth-section" id="bandwidth">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="sub-heading">DATA SAVINGS CALCULATOR</span>
+                <h2 class="section-title">See how much mobile data your group saves</h2>
+                <p class="section-subtitle">Calculate real-time network consumption during group rides.</p>
+            </div>
+
+            <div class="calculator-card">
+                <div class="calc-inputs-col">
+                    <div class="input-group">
+                        <div class="label-row">
+                            <label for="calcRidersRange">Number of Riders in Group:</label>
+                            <span class="value-display"><strong id="valRiders">5</strong> Riders</span>
+                        </div>
+                        <input type="range" id="calcRidersRange" min="2" max="20" value="5" class="custom-range">
+                    </div>
+
+                    <div class="input-group">
+                        <div class="label-row">
+                            <label for="calcHoursRange">Ride Duration (Hours):</label>
+                            <span class="value-display"><strong id="valHours">4</strong> Hours</span>
+                        </div>
+                        <input type="range" id="calcHoursRange" min="1" max="10" value="4" class="custom-range">
+                    </div>
+
+                    <div class="calc-info-pill">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                        <span>Standard apps stream live audio (320kbps music + 96kbps voice per user continuous). RideSync uses cached local music + adaptive Opus voice.</span>
+                    </div>
+                </div>
+
+                <div class="calc-results-col">
+                    <div class="results-comparison-box">
+                        <div class="res-item standard">
+                            <span class="res-label">Standard Discord + Spotify Stream</span>
+                            <span class="res-amount" id="resStandardData">7.5 GB</span>
+                            <div class="bar-outer"><div class="bar-fill red" id="barStandard" style="width: 100%;"></div></div>
+                        </div>
+
+                        <div class="res-item ridesync">
+                            <span class="res-label">RideSync (Pre-Synced + Opus Intercom)</span>
+                            <span class="res-amount" id="resRideSyncData">0.23 GB</span>
+                            <div class="bar-outer"><div class="bar-fill green" id="barRideSync" style="width: 5%;"></div></div>
+                        </div>
+
+                        <div class="savings-highlight">
+                            <span class="savings-percent" id="resSavedPercent">97% Total Data Saved!</span>
+                            <span class="savings-detail" id="resSavedDetail">Your group saves over 7.27 GB of expensive mobile data on this ride.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8-Step Interactive Journey Section -->
+    <section class="section how-it-works-section" id="how-it-works">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="sub-heading">STEP-BY-STEP WORKFLOW</span>
+                <h2 class="section-title">How RideSync Works on the Road</h2>
+                <p class="section-subtitle">Designed from the ground up for phone-in-pocket, earphones-in usability.</p>
+            </div>
+
+            <div class="steps-stepper-container">
+                <div class="steps-nav-tabs" id="stepsTabs">
+                    <button class="step-tab active" data-step="1">
+                        <span class="tab-num">01</span>
+                        <span class="tab-title">Start Ride</span>
+                    </button>
+                    <button class="step-tab" data-step="2">
+                        <span class="tab-num">02</span>
+                        <span class="tab-title">Join Code</span>
+                    </button>
+                    <button class="step-tab" data-step="3">
+                        <span class="tab-num">03</span>
+                        <span class="tab-title">Intercom</span>
+                    </button>
+                    <button class="step-tab" data-step="4">
+                        <span class="tab-num">04</span>
+                        <span class="tab-title">Pre-Sync</span>
+                    </button>
+                    <button class="step-tab" data-step="5">
+                        <span class="tab-num">05</span>
+                        <span class="tab-title">Share Track</span>
+                    </button>
+                    <button class="step-tab" data-step="6">
+                        <span class="tab-num">06</span>
+                        <span class="tab-title">Handoff DJ</span>
+                    </button>
+                    <button class="step-tab" data-step="7">
+                        <span class="tab-num">07</span>
+                        <span class="tab-title">Signal Loss</span>
+                    </button>
+                    <button class="step-tab" data-step="8">
+                        <span class="tab-num">08</span>
+                        <span class="tab-title">Leave / End</span>
+                    </button>
+                </div>
+
+                <div class="step-content-display" id="stepContentBox">
+                    <div class="step-badge-icon" id="stepIconBox">🚀</div>
+                    <div class="step-details-text">
+                        <h3 class="step-heading" id="stepHeading">1. Starting a Ride Session</h3>
+                        <p class="step-description" id="stepDesc">
+                            The ride admin creates a ride session in seconds and receives a short, easy-to-read 6-character room code (e.g. RD7X2K). The admin is automatically granted initial music authority.
+                        </p>
+                        <div class="step-tag-pill" id="stepTag">No account creation required</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Architecture & Tech Stack Section -->
+    <section class="section architecture-section" id="architecture">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="sub-heading">TECHNICAL ARCHITECTURE</span>
+                <h2 class="section-title">Engineered for Performance & Scalability</h2>
+            </div>
+
+            <div class="tech-grid">
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                    </div>
+                    <h3>WebRTC SFU Media Server</h3>
+                    <p>Single upload connection per rider via LiveKit/mediasoup instead of heavy peer-to-peer mesh. Reduces battery drain and scales cleanly to large groups.</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    </div>
+                    <h3>Adaptive Opus Codec</h3>
+                    <p>Real-time network monitoring adjusts voice bitrate automatically between 12 and 48 kbps based on packet loss and round-trip time (RTT).</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                    </div>
+                    <h3>Node.js + Socket.IO State Sync</h3>
+                    <p>Ultra-lightweight WebSockets channel for room membership, authority delegation, and millisecond-accurate track start timestamps.</p>
+                </div>
+
+                <div class="tech-card">
+                    <div class="tech-icon">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+                    </div>
+                    <h3>ICE Restart & STUN/coturn</h3>
+                    <p>Automatic background ICE restarts ensure seamless voice recovery when switching cell towers or emerging from mountain tunnels.</p>
+                </div>
+            </div>
+
+            <!-- Bandwidth Breakdown Table -->
+            <div class="bandwidth-table-wrapper">
+                <h3 class="table-title">Network & Bandwidth Profile</h3>
+                <table class="custom-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Data Cost</th>
+                            <th>Timing / Frequency</th>
+                            <th>Network Protocol</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Playlist Sync</strong></td>
+                            <td>One-time ~100–200 MB</td>
+                            <td>Before ride (Over Wi-Fi)</td>
+                            <td>HTTP / Local File System</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Group Voice Intercom</strong></td>
+                            <td>~12–48 kbps adaptive per rider</td>
+                            <td>Continuous throughout ride</td>
+                            <td>WebRTC / SFU (Opus)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Music Control Signals</strong></td>
+                            <td>&lt; 1 KB per track action</td>
+                            <td>Occasional (Track play/pause/skip)</td>
+                            <td>WebSocket / Socket.IO</td>
+                        </tr>
+                        <tr>
+                            <td><strong>TURN Fallback Relay</strong></td>
+                            <td>Only for restrictive NATs</td>
+                            <td>Fallback mode only</td>
+                            <td>coturn TURN server</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Target Audience Section -->
+    <section class="section audience-section">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="sub-heading">DESIGNED FOR MOVEMENT</span>
+                <h2 class="section-title">Who is RideSync Built For?</h2>
+            </div>
+
+            <div class="audience-grid">
+                <div class="audience-card">
+                    <div class="audience-emoji">🚴</div>
+                    <h3>Cycling Clubs & Peloton Groups</h3>
+                    <p>Coordinate pace calls, warn about upcoming road hazards, and enjoy shared music without pulling out your phone.</p>
+                </div>
+                <div class="audience-card">
+                    <div class="audience-emoji">🏍️</div>
+                    <h3>Motorcycle Convoys</h3>
+                    <p>Clear helmet intercom communication with synchronized audio background. No bluetooth pairing nightmare between brands.</p>
+                </div>
+                <div class="audience-card">
+                    <div class="audience-emoji">🏎️</div>
+                    <h3>Road-Trip Car Fleets</h3>
+                    <p>Multiple cars traveling together stay synced on the same playlist with instantaneous push-free voice chat.</p>
+                </div>
+                <div class="audience-card">
+                    <div class="audience-emoji">⛰️</div>
+                    <h3>Trail Explorers & Backcountry</h3>
+                    <p>Keep listening to cached tracks when cell signal drops to 1 bar in valleys or remote mountain paths.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom CTA Banner -->
+    <section class="cta-banner-section">
+        <div class="container">
+            <div class="cta-banner-box">
+                <h2>Ready to Ride Sync'd?</h2>
+                <p>Start a room in seconds or join an existing session code with your fellow riders.</p>
+                <div class="cta-banner-btns">
+                    <button class="btn btn-primary btn-lg" id="btnBannerStart">Start a Ride Session</button>
+                    <button class="btn btn-secondary btn-lg" id="btnBannerJoin">Join Session Code</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container footer-container">
+            <div class="footer-left">
+                <a href="#top" class="brand-logo">
+                    <span class="brand-name">Ride<span>Sync</span></span>
+                </a>
+                <p>Low-bandwidth group intercom and synchronized local music for riders in motion.</p>
+            </div>
+            <div class="footer-links">
+                <div class="link-col">
+                    <h4>Navigation</h4>
+                    <a href="#features">Features</a>
+                    <a href="#simulator">Simulator</a>
+                    <a href="#bandwidth">Calculator</a>
+                    <a href="#architecture">Tech Stack</a>
+                </div>
+                <div class="link-col">
+                    <h4>Technology</h4>
+                    <a href="#architecture">WebRTC SFU</a>
+                    <a href="#architecture">Opus Codec</a>
+                    <a href="#architecture">Local Caching</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom text-center">
+            <p>© 2026 RideSync Project. Built with clean HTML, CSS & JavaScript.</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Create/Join Modal -->
+    <div class="modal-backdrop" id="roomModal">
+        <div class="modal-card">
+            <button class="modal-close" id="btnCloseModal" aria-label="Close modal">&times;</button>
+            
+            <div class="modal-tabs">
+                <button class="modal-tab-btn active" id="modalTabCreate">Create Ride</button>
+                <button class="modal-tab-btn" id="modalTabJoin">Join Ride Code</button>
+            </div>
+
+            <!-- Create View -->
+            <div class="modal-view-content" id="viewCreate">
+                <h3>Start a New Ride Session</h3>
+                <p>You will automatically become the initial DJ Authority Holder.</p>
+                <div class="form-group">
+                    <label>Rider Display Name</label>
+                    <input type="text" id="inputAdminName" value="Alex (Admin)" class="custom-input">
+                </div>
+                <div class="form-group">
+                    <label>Generated Room Code</label>
+                    <div class="code-gen-display">
+                        <span id="generatedCodeText">RD7X2K</span>
+                        <button class="btn btn-secondary btn-sm" id="btnRegenerateCode">New Code</button>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" id="btnConfirmCreate">Launch Ride Session</button>
+            </div>
+
+            <!-- Join View -->
+            <div class="modal-view-content hidden" id="viewJoin">
+                <h3>Join an Existing Ride</h3>
+                <p>Enter the 6-character room code provided by your ride leader.</p>
+                <div class="form-group">
+                    <label>Rider Display Name</label>
+                    <input type="text" id="inputRiderName" placeholder="e.g. Sarah" class="custom-input">
+                </div>
+                <div class="form-group">
+                    <label>Session Join Code</label>
+                    <input type="text" id="inputJoinCode" placeholder="e.g. RD7X2K" class="custom-input code-input-large" maxlength="6">
+                </div>
+                <button class="btn btn-primary btn-block" id="btnConfirmJoin">Connect to Voice & Room State</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript File -->
+    <script src="app.js"></script>
+</body>
+</html>
