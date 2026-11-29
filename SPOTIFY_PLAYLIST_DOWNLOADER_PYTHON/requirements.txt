@@ -1,0 +1,6 @@
+streamlit
+spotdl
+yt-dlp
+fastapi
+uvicorn[standard]
+python-multipart
