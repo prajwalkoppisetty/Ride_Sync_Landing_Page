@@ -1,35 +1,66 @@
 /**
- * RideSync — Interactive Web Sandbox & Landing Page Application Logic
+ * RideSync — Production Ready Web Application Logic
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+
     // --------------------------------------------------------------------------
-    // 1. Interactive Audio Canvas Spectrum Visualizers
+    // 1. GLOBAL TOP SCROLL PROGRESS BAR
+    // --------------------------------------------------------------------------
+    const scrollProgressGlobal = document.getElementById('scrollProgressGlobal');
+
+    window.addEventListener('scroll', () => {
+        const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+        if (totalHeight > 0 && scrollProgressGlobal) {
+            const progress = (window.scrollY / totalHeight) * 100;
+            scrollProgressGlobal.style.width = `${progress}%`;
+        }
+    }, { passive: true });
+
+    // --------------------------------------------------------------------------
+    // 2. SCROLL REVEAL OBSERVER
+    // --------------------------------------------------------------------------
+    const revealElements = document.querySelectorAll('[data-reveal]');
+    if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const delay = entry.target.getAttribute('data-delay') || 0;
+                    setTimeout(() => {
+                        entry.target.classList.add('revealed');
+                    }, parseInt(delay));
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+    } else {
+        revealElements.forEach(el => el.classList.add('revealed'));
+    }
+
+    // --------------------------------------------------------------------------
+    // 3. AUDIO SPECTRUM CANVAS VISUALIZERS
     // --------------------------------------------------------------------------
     let audioState = {
         isSpeaking: true,
-        bitrate: 32, // kbps
+        bitrate: 32,
         signalDrop: false,
         isPlayingTrack: true,
-        trackProgress: 25, // percentage
+        trackProgress: 25,
         trackCurrentSeconds: 55,
         trackTotalSeconds: 220,
         authority: 'Alex'
     };
 
-    // Canvas 1: Hero Mini Visualizer
     const heroCanvas = document.getElementById('heroMiniVisualizer');
     const heroCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
 
-    // Canvas 2: Simulator Main Visualizer
     const simCanvas = document.getElementById('simSpectrumCanvas');
     const simCtx = simCanvas ? simCanvas.getContext('2d') : null;
 
-    let animFrameId;
-
     function renderAudioVisualizers() {
-        // Render Hero Canvas
-        if (heroCtx) {
+        if (heroCtx && heroCanvas) {
             heroCtx.clearRect(0, 0, heroCanvas.width, heroCanvas.height);
             if (audioState.isSpeaking && !audioState.signalDrop) {
                 heroCtx.fillStyle = '#4A6B5D';
@@ -48,19 +79,15 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        // Render Simulator Main Canvas
-        if (simCtx) {
+        if (simCtx && simCanvas) {
             simCtx.clearRect(0, 0, simCanvas.width, simCanvas.height);
 
             if (audioState.signalDrop) {
-                // Render Signal Loss Warning Line
                 simCtx.fillStyle = '#EF4444';
                 simCtx.font = '12px "Plus Jakarta Sans", sans-serif';
                 simCtx.fillText('⚠️ SIGNAL LOST (Tunnel) — Local music active, reconnecting WebRTC ICE...', 20, 55);
             } else if (audioState.isSpeaking) {
-                // Render Spectrum Wave
                 const barCount = 36;
-                const width = simCanvas.width;
                 const height = simCanvas.height;
                 const barWidth = 6;
                 const gap = 4;
@@ -70,7 +97,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     const amp = (audioState.bitrate / 48) * 35;
                     const h = Math.abs(Math.sin(time + i * 0.4) * Math.cos(i * 0.2)) * amp + 6;
                     
-                    // Gradient Fill
                     const gradient = simCtx.createLinearGradient(0, height - h, 0, height);
                     gradient.addColorStop(0, '#D96B43');
                     gradient.addColorStop(1, '#4A6B5D');
@@ -85,13 +111,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        animFrameId = requestAnimationFrame(renderAudioVisualizers);
+        requestAnimationFrame(renderAudioVisualizers);
     }
 
     renderAudioVisualizers();
 
     // --------------------------------------------------------------------------
-    // 2. Simulated Music Player Progress Timer
+    // 4. MUSIC PLAYER PROGRESS TIMER
     // --------------------------------------------------------------------------
     setInterval(() => {
         if (audioState.isPlayingTrack) {
@@ -103,13 +129,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const pct = (audioState.trackCurrentSeconds / audioState.trackTotalSeconds) * 100;
             audioState.trackProgress = pct;
 
-            // Update Hero Time
             const heroCurr = document.getElementById('heroCurrentTime');
             const heroFill = document.getElementById('heroProgressFill');
             if (heroCurr) heroCurr.textContent = formatTime(audioState.trackCurrentSeconds);
             if (heroFill) heroFill.style.width = pct + '%';
 
-            // Update Simulator Time
             const simCurr = document.getElementById('simCurrentTime');
             const simBar = document.getElementById('simTrackProgressBar');
             if (simCurr) simCurr.textContent = formatTime(audioState.trackCurrentSeconds);
@@ -124,9 +148,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --------------------------------------------------------------------------
-    // 3. Simulator Controls & Interactions
+    // 5. SIMULATOR CONTROLS & LOG SYSTEM
     // --------------------------------------------------------------------------
-    // Intercom Mute Toggle
     const btnSimToggleVoice = document.getElementById('btnSimToggleVoice');
     const simVoiceIcon = document.getElementById('simVoiceIcon');
     const simVoiceStateText = document.getElementById('simVoiceStateText');
@@ -151,7 +174,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Signal Quality Sandbox Slider
     const simSignalSlider = document.getElementById('simSignalSlider');
     const simSignalLabel = document.getElementById('simSignalLabel');
     const heroBitrateText = document.getElementById('heroBitrateText');
@@ -182,7 +204,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Simulate Tunnel Signal Drop Button
     const btnSimTriggerSignalDrop = document.getElementById('btnSimTriggerSignalDrop');
     if (btnSimTriggerSignalDrop) {
         btnSimTriggerSignalDrop.addEventListener('click', () => {
@@ -204,7 +225,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // DJ Authority Handoff Switcher
     const authorityRidersGrid = document.getElementById('authorityRidersGrid');
     const heroAuthorityName = document.getElementById('heroAuthorityName');
 
@@ -233,7 +253,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Play/Pause Track Button in Simulator
     const btnSimPlayPause = document.getElementById('btnSimPlayPause');
     const simPlayIcon = document.getElementById('simPlayIcon');
 
@@ -241,16 +260,15 @@ document.addEventListener('DOMContentLoaded', () => {
         btnSimPlayPause.addEventListener('click', () => {
             audioState.isPlayingTrack = !audioState.isPlayingTrack;
             if (audioState.isPlayingTrack) {
-                simPlayIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>'; // Pause icon
+                simPlayIcon.innerHTML = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
                 addSystemLog(`▶️ Track playback resumed by DJ Authority (${audioState.authority}).`);
             } else {
-                simPlayIcon.innerHTML = '<path d="M8 5v14l11-7z"/>'; // Play icon
+                simPlayIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
                 addSystemLog(`⏸️ Track paused by DJ Authority (${audioState.authority}).`);
             }
         });
     }
 
-    // System Log Logging Helper
     const simSystemLog = document.getElementById('simSystemLog');
     const btnClearLog = document.getElementById('btnClearLog');
 
@@ -272,7 +290,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Copy Room Code Button
     const btnCopyRoomCode = document.getElementById('btnCopyRoomCode');
     const simRoomCodeInput = document.getElementById('simRoomCodeInput');
 
@@ -288,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --------------------------------------------------------------------------
-    // 4. Bandwidth Savings Calculator Logic
+    // 6. BANDWIDTH SAVINGS CALCULATOR
     // --------------------------------------------------------------------------
     const calcRidersRange = document.getElementById('calcRidersRange');
     const calcHoursRange = document.getElementById('calcHoursRange');
@@ -311,17 +328,8 @@ document.addEventListener('DOMContentLoaded', () => {
         valRiders.textContent = riders;
         valHours.textContent = hours;
 
-        // Standard App (Discord + Spotify high quality):
-        // Music Stream: ~320 kbps = ~144 MB/hr per rider
-        // Voice Call: ~96 kbps = ~43 MB/hr per rider
-        // Total Standard per rider per hour = ~187 MB/hr
-        const standardGB = (riders * hours * 0.375).toFixed(2); // GB
-
-        // RideSync:
-        // Music: Pre-synced locally (0 MB ongoing stream)
-        // Voice Intercom: ~24 kbps average Opus = ~10.8 MB/hr per rider
-        // Control signals: negligible (<1 MB)
-        const rideSyncGB = (riders * hours * 0.011).toFixed(2); // GB
+        const standardGB = (riders * hours * 0.375).toFixed(2);
+        const rideSyncGB = (riders * hours * 0.011).toFixed(2);
 
         const savedGB = (standardGB - rideSyncGB).toFixed(2);
         const pctSaved = Math.round(((standardGB - rideSyncGB) / standardGB) * 100);
@@ -346,64 +354,115 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // --------------------------------------------------------------------------
-    // 5. 8-Step Interactive Journey Stepper Tabs
+    // 7. REDESIGNED 8-STEP WORKFLOW SHOWCASE
     // --------------------------------------------------------------------------
     const stepsData = {
         1: {
+            phase: 'PHASE 01',
             heading: '1. Starting a Ride Session',
             desc: 'The ride admin creates a ride session in seconds and receives a short, easy-to-read 6-character room code (e.g. RD7X2K). The admin is automatically granted initial music authority.',
+            bullets: [
+                'No user registration or paid accounts required',
+                'Admin automatically holds initial DJ music authority'
+            ],
             icon: '🚀',
-            tag: 'No account registration needed'
+            title: 'Session Host Initialized',
+            tag: 'ROOM CODE: RD7X2K'
         },
         2: {
-            heading: '2. Joining a Ride Code',
-            desc: 'Riders enter the 6-character code on their phone. The app immediately connects each rider to the room state WebSocket and negotiates WebRTC SFU voice connection.',
+            phase: 'PHASE 02',
+            heading: '2. Joining via Room Code',
+            desc: 'Riders enter the 6-character room code on their devices. The app immediately connects each rider to the room state WebSocket and negotiates WebRTC SFU voice connections.',
+            bullets: [
+                'Single upload connection per rider via SFU media server',
+                'Real-time WebSocket room state synchronizer'
+            ],
             icon: '🔗',
-            tag: 'Instant 1-tap join'
+            title: 'WebRTC SFU Connected',
+            tag: 'SIGNAL: 100% LATENCY < 40ms'
         },
         3: {
-            heading: '3. Talking (Always-On Intercom)',
-            desc: 'All connected riders speak and hear each other continuously with zero push-to-talk buttons required. Voice bitrate dynamically adapts between 12-48 kbps based on live signal.',
+            phase: 'PHASE 03',
+            heading: '3. Group Intercom Talking',
+            desc: 'All connected riders speak and hear each other continuously with zero push-to-talk buttons required. Voice bitrate dynamically adapts between 12-48 kbps based on live network quality.',
+            bullets: [
+                'Always-on group voice intercom stream',
+                'Adaptive Opus codec scales down during patchy mobile coverage'
+            ],
             icon: '🎙️',
-            tag: 'Adaptive Opus Voice SFU'
+            title: 'Always-On Opus Channel',
+            tag: 'BITRATE: 12-48 kbps ADAPTIVE'
         },
         4: {
+            phase: 'PHASE 04',
             heading: '4. Pre-Ride Playlist Sync',
-            desc: 'Riders tap "Sync Playlist" before setting off, downloading royalty-free track files to local storage over Wi-Fi. This front-loads data usage so zero streaming happens on the road.',
+            desc: 'Riders tap "Sync Playlist" before setting off, downloading royalty-free track files to local phone storage over Wi-Fi. This front-loads data usage so zero streaming happens on the road.',
+            bullets: [
+                'One-time pre-ride Wi-Fi download (~140 MB)',
+                '100% offline playback with 0 KB stream usage during ride'
+            ],
             icon: '⚡',
-            tag: '100% Offline Local Cache'
+            title: 'Local Storage Cached',
+            tag: 'PLAYLIST CACHED: 12 TRACKS (142 MB)'
         },
         5: {
+            phase: 'PHASE 05',
             heading: '5. Synchronized Shared Playback',
-            desc: 'When the authority holder hits play, RideSync sends a tiny control payload (< 1 KB) containing the track ID and timestamp. Everyone’s phone plays their local file synchronously.',
+            desc: 'When the authority holder hits play, RideSync sends a tiny control payload (< 1 KB) containing the track ID and start timestamp. Everyone’s phone plays their local file synchronously.',
+            bullets: [
+                'Millisecond-accurate track timestamp synchronization',
+                'Independent rider control for intercom voice vs music volume'
+            ],
             icon: '🎵',
-            tag: 'Zero Stream Data Cost'
+            title: 'Local Playback Synced',
+            tag: 'CONTROL SIGNAL: < 1 KB DATA'
         },
         6: {
+            phase: 'PHASE 06',
             heading: '6. Handing Off DJ Authority',
             desc: 'The ride leader can delegate music authority to any other rider with one tap. The new authority holder gains play/pause/skip control without DJ chaos.',
+            bullets: [
+                'Single authority holder avoids multi-person aux cord chaos',
+                'Admin reassigns authority seamlessly mid-ride'
+            ],
             icon: '👑',
-            tag: 'Single Authority Control'
+            title: 'DJ Authority Delegated',
+            tag: 'AUTHORITY: ALEX (ADMIN)'
         },
         7: {
-            heading: '7. Weak Signal Resilience',
+            phase: 'PHASE 07',
+            heading: '7. Weak Signal & Tunnel Resilience',
             desc: 'If a rider passes through a mountain tunnel, local music continues playing without a glitch! Voice channel auto-reconnects in the background via ICE restart as soon as signal returns.',
+            bullets: [
+                'Local music playback never stutters or buffers during tunnel loss',
+                'Automatic ICE background restart restores voice intercom'
+            ],
             icon: '⛰️',
-            tag: 'Zero Music Buffering'
+            title: 'Backcountry ICE Resilience',
+            tag: 'SIGNAL RECOVERY: AUTO ICE RESTART'
         },
         8: {
-            heading: '8. Leaving / Ending Ride',
+            phase: 'PHASE 08',
+            heading: '8. Leaving & Session End',
             desc: 'Individual riders can drop out at any time without disturbing the rest of the group. When the ride ends, the admin closes the room.',
+            bullets: [
+                'Clean disconnect without affecting remaining riders',
+                'Admin room closure ends session state cleanly'
+            ],
             icon: '🏁',
-            tag: 'Clean Session Closure'
+            title: 'Session Cleanly Closed',
+            tag: 'STATUS: DISCONNECTED'
         }
     };
 
     const stepsTabs = document.getElementById('stepsTabs');
+    const stepBadgeNum = document.getElementById('stepBadgeNum');
     const stepHeading = document.getElementById('stepHeading');
     const stepDesc = document.getElementById('stepDesc');
-    const stepIconBox = document.getElementById('stepIconBox');
-    const stepTag = document.getElementById('stepTag');
+    const stepBullets = document.getElementById('stepBullets');
+    const stepWidgetIcon = document.getElementById('stepWidgetIcon');
+    const stepWidgetTitle = document.getElementById('stepWidgetTitle');
+    const stepWidgetTag = document.getElementById('stepWidgetTag');
 
     if (stepsTabs) {
         const tabs = stepsTabs.querySelectorAll('.step-tab');
@@ -415,17 +474,28 @@ document.addEventListener('DOMContentLoaded', () => {
                 const stepNum = tab.getAttribute('data-step');
                 const data = stepsData[stepNum];
                 if (data) {
+                    if (stepBadgeNum) stepBadgeNum.textContent = data.phase;
                     if (stepHeading) stepHeading.textContent = data.heading;
                     if (stepDesc) stepDesc.textContent = data.desc;
-                    if (stepIconBox) stepIconBox.textContent = data.icon;
-                    if (stepTag) stepTag.textContent = data.tag;
+                    if (stepWidgetIcon) stepWidgetIcon.textContent = data.icon;
+                    if (stepWidgetTitle) stepWidgetTitle.textContent = data.title;
+                    if (stepWidgetTag) stepWidgetTag.textContent = data.tag;
+
+                    if (stepBullets && data.bullets) {
+                        stepBullets.innerHTML = data.bullets.map(b => `
+                            <li>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>${b}</span>
+                            </li>
+                        `).join('');
+                    }
                 }
             });
         });
     }
 
     // --------------------------------------------------------------------------
-    // 6. Interactive Modal (Create / Join Ride)
+    // 8. CREATE / JOIN MODAL
     // --------------------------------------------------------------------------
     const roomModal = document.getElementById('roomModal');
     const btnOpenJoinModal = document.getElementById('btnOpenJoinModal');
@@ -445,11 +515,8 @@ document.addEventListener('DOMContentLoaded', () => {
     function openModal(mode = 'create') {
         if (!roomModal) return;
         roomModal.classList.add('active');
-        if (mode === 'create') {
-            switchModalTab('create');
-        } else {
-            switchModalTab('join');
-        }
+        if (mode === 'create') switchModalTab('create');
+        else switchModalTab('join');
     }
 
     function closeModal() {
@@ -485,7 +552,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (modalTabCreate) modalTabCreate.addEventListener('click', () => switchModalTab('create'));
     if (modalTabJoin) modalTabJoin.addEventListener('click', () => switchModalTab('join'));
 
-    // Code Generator Helper
     function generateRandomCode() {
         const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         let code = '';
@@ -524,13 +590,328 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Mobile Hamburger Menu
     const hamburgerMenu = document.getElementById('hamburgerMenu');
     const navLinks = document.getElementById('navLinks');
 
     if (hamburgerMenu && navLinks) {
         hamburgerMenu.addEventListener('click', () => {
             navLinks.classList.toggle('active');
+        });
+    }
+
+    // --------------------------------------------------------------------------
+    // 9. PLAYLIST / TRACK LINK SYNC (BACKEND PYTHON API)
+    // --------------------------------------------------------------------------
+    const playlistLinkForm = document.getElementById('playlistLinkForm');
+    const playlistUrlInput = document.getElementById('playlistUrlInput');
+    const btnFetchPlaylist = document.getElementById('btnFetchPlaylist');
+    const playlistSyncStatus = document.getElementById('playlistSyncStatus');
+    const playlistProgressWrap = document.getElementById('playlistProgressWrap');
+    const playlistProgressFill = document.getElementById('playlistProgressFill');
+    const playlistToolbar = document.getElementById('playlistToolbar');
+    const playlistMetaTitle = document.getElementById('playlistMetaTitle');
+    const playlistSelectedCount = document.getElementById('playlistSelectedCount');
+    const btnToggleSelectAll = document.getElementById('btnToggleSelectAll');
+    const btnSyncSelected = document.getElementById('btnSyncSelected');
+    const playlistTrackList = document.getElementById('playlistTrackList');
+
+    const API_BASE = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '8000'))
+        ? 'http://127.0.0.1:8000'
+        : '';
+
+    let currentSyncState = {
+        url: '',
+        playlistName: 'Playlist',
+        tracks: [],
+        selectedIndices: new Set(),
+        jobId: null,
+        pollTimer: null,
+        isSyncing: false,
+        hasTriggeredDownloads: false,
+    };
+
+    function formatFileSize(bytes) {
+        if (!bytes) return '';
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    function setControlsBusy(isBusy) {
+        currentSyncState.isSyncing = isBusy;
+        if (btnFetchPlaylist) btnFetchPlaylist.disabled = isBusy;
+        updateSelectionSummary();
+    }
+
+    function updateSelectionSummary() {
+        const total = currentSyncState.tracks.length;
+        const selected = currentSyncState.selectedIndices.size;
+        const allSelected = total > 0 && selected === total;
+
+        if (playlistSelectedCount) {
+            playlistSelectedCount.textContent = `${selected} of ${total} selected`;
+        }
+        if (btnToggleSelectAll) {
+            btnToggleSelectAll.disabled = currentSyncState.isSyncing || total === 0;
+            btnToggleSelectAll.textContent = allSelected ? 'Deselect All' : 'Select All';
+        }
+        if (btnSyncSelected) {
+            btnSyncSelected.disabled = currentSyncState.isSyncing || selected === 0;
+            btnSyncSelected.textContent = currentSyncState.isSyncing
+                ? 'Syncing...'
+                : `Sync (${selected})`;
+        }
+    }
+
+    function renderPlaylistTracks(filesMap = {}) {
+        if (!playlistTrackList) return;
+        playlistTrackList.replaceChildren();
+
+        const padWidth = Math.max(2, String(currentSyncState.tracks.length).length);
+        currentSyncState.tracks.forEach(track => {
+            const isChecked = currentSyncState.selectedIndices.has(track.index);
+            const row = document.createElement('div');
+            row.className = `local-track-row${isChecked ? ' is-selected' : ''}`;
+
+            const label = document.createElement('label');
+            label.className = 'track-select-label';
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.className = 'track-checkbox';
+            checkbox.checked = isChecked;
+            checkbox.disabled = currentSyncState.isSyncing;
+            checkbox.addEventListener('change', () => {
+                if (checkbox.checked) {
+                    currentSyncState.selectedIndices.add(track.index);
+                    row.classList.add('is-selected');
+                } else {
+                    currentSyncState.selectedIndices.delete(track.index);
+                    row.classList.remove('is-selected');
+                }
+                updateSelectionSummary();
+            });
+
+            const indexBadge = document.createElement('span');
+            indexBadge.className = 'track-index-badge';
+            indexBadge.textContent = `#${String(track.index).padStart(padWidth, '0')}`;
+
+            const details = document.createElement('div');
+            details.className = 'local-track-details';
+            const titleEl = document.createElement('strong');
+            titleEl.textContent = track.query;
+
+            const fileInfo = filesMap[String(track.index)];
+            const subEl = document.createElement('span');
+            if (fileInfo && fileInfo.status === 'completed' && fileInfo.filename) {
+                subEl.textContent = `${fileInfo.filename} • ${formatFileSize(fileInfo.size)}`;
+            } else if (fileInfo && fileInfo.status === 'failed') {
+                subEl.textContent = 'Download failed for this track';
+            } else {
+                subEl.textContent = isChecked ? 'Included in sync' : 'Skipped';
+            }
+            details.append(titleEl, subEl);
+            label.append(checkbox, indexBadge, details);
+
+            row.append(label);
+            if (fileInfo && fileInfo.status === 'failed') {
+                const actions = document.createElement('div');
+                actions.className = 'track-row-actions';
+                const badge = document.createElement('span');
+                badge.className = 'track-state-pill failed';
+                badge.textContent = 'Failed';
+                actions.append(badge);
+                row.append(actions);
+            }
+
+            playlistTrackList.appendChild(row);
+        });
+
+        updateSelectionSummary();
+    }
+
+    function triggerBrowserDownload(url, filename) {
+        const a = document.createElement('a');
+        a.href = url;
+        if (filename) a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    function downloadTracksIndividually(jobId, filesMap) {
+        if (currentSyncState.hasTriggeredDownloads) return;
+        currentSyncState.hasTriggeredDownloads = true;
+
+        // Trigger in reverse index order (#N -> #01) with a brief stagger so Chrome/Edge
+        // handles multiple individual MP3 downloads cleanly and #01 lands at the top of Downloads.
+        const readyFiles = Object.values(filesMap || {})
+            .filter(item => item && item.status === 'completed' && item.filename)
+            .sort((a, b) => b.index - a.index);
+
+        readyFiles.forEach((item, offset) => {
+            setTimeout(() => {
+                const url = `${API_BASE}/api/jobs/${encodeURIComponent(jobId)}/tracks/${item.index}`;
+                triggerBrowserDownload(url, item.filename);
+            }, offset * 350);
+        });
+    }
+
+    function stopPolling() {
+        if (currentSyncState.pollTimer) {
+            clearInterval(currentSyncState.pollTimer);
+            currentSyncState.pollTimer = null;
+        }
+    }
+
+    async function pollSyncJob(jobId) {
+        try {
+            const response = await fetch(`${API_BASE}/api/status/${encodeURIComponent(jobId)}`);
+            if (!response.ok) throw new Error('Could not read sync status.');
+            const job = await response.json();
+
+            const total = job.total_tracks || currentSyncState.selectedIndices.size || 1;
+            const done = job.downloaded_tracks || 0;
+            const pct = Math.min(100, Math.round((done / total) * 100));
+
+            if (playlistProgressFill) playlistProgressFill.style.width = `${pct}%`;
+
+            if (job.status === 'completed') {
+                stopPolling();
+                setControlsBusy(false);
+
+                const readyCount = Object.values(job.files || {}).filter(f => f && f.status === 'completed').length;
+                if (playlistSyncStatus) {
+                    playlistSyncStatus.textContent = `Synced ${readyCount} of ${total} track(s)! Downloading each MP3 individually (allow multiple downloads if prompted).`;
+                }
+                renderPlaylistTracks(job.files || {});
+                addSystemLog(`📥 Synced ${readyCount}/${total} MP3 track(s) from "${currentSyncState.playlistName}".`);
+                downloadTracksIndividually(jobId, job.files || {});
+            } else if (job.status === 'failed') {
+                stopPolling();
+                setControlsBusy(false);
+                if (playlistSyncStatus) {
+                    playlistSyncStatus.textContent = job.error || 'Sync failed. Check the link and try again.';
+                }
+                renderPlaylistTracks(job.files || {});
+            } else {
+                renderPlaylistTracks(job.files || {});
+                if (playlistSyncStatus) {
+                    playlistSyncStatus.textContent = `Syncing tracks on backend (${done}/${total})...`;
+                }
+            }
+        } catch (error) {
+            stopPolling();
+            setControlsBusy(false);
+            if (playlistSyncStatus) {
+                playlistSyncStatus.textContent = error.message || 'Lost connection to RideSync server.';
+            }
+        }
+    }
+
+    if (playlistLinkForm && playlistUrlInput) {
+        playlistLinkForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            const rawUrl = playlistUrlInput.value.trim();
+            if (!rawUrl) {
+                playlistSyncStatus.textContent = 'Paste a playlist or track link first.';
+                return;
+            }
+
+            stopPolling();
+            currentSyncState.jobId = null;
+            currentSyncState.hasTriggeredDownloads = false;
+            setControlsBusy(false);
+            if (playlistProgressWrap) playlistProgressWrap.classList.add('hidden');
+            if (playlistProgressFill) playlistProgressFill.style.width = '0%';
+            if (btnFetchPlaylist) btnFetchPlaylist.disabled = true;
+            playlistSyncStatus.textContent = 'Fetching tracks from link via Python backend...';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/extract`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: rawUrl }),
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.detail || 'Could not extract tracks from that link.');
+
+                currentSyncState.url = rawUrl;
+                currentSyncState.playlistName = data.playlist_name || 'Playlist';
+                currentSyncState.tracks = Array.isArray(data.tracks) ? data.tracks : [];
+                currentSyncState.selectedIndices = new Set(currentSyncState.tracks.map(t => t.index));
+
+                if (playlistMetaTitle) {
+                    playlistMetaTitle.textContent = `${currentSyncState.playlistName} (${currentSyncState.tracks.length} tracks)`;
+                }
+                if (playlistToolbar) playlistToolbar.classList.remove('hidden');
+                renderPlaylistTracks();
+
+                playlistSyncStatus.textContent = `Found ${currentSyncState.tracks.length} track(s) in "${currentSyncState.playlistName}". Select what you want and click Sync.`;
+                addSystemLog(`🔍 Loaded ${currentSyncState.tracks.length} track(s) from "${currentSyncState.playlistName}".`);
+            } catch (error) {
+                if (playlistToolbar) playlistToolbar.classList.add('hidden');
+                if (playlistTrackList) playlistTrackList.replaceChildren();
+                playlistSyncStatus.textContent = error.message || 'Could not reach the RideSync Python server. Start run_local_server.bat first.';
+            } finally {
+                if (btnFetchPlaylist) btnFetchPlaylist.disabled = false;
+            }
+        });
+    }
+
+    if (btnToggleSelectAll) {
+        btnToggleSelectAll.addEventListener('click', () => {
+            const total = currentSyncState.tracks.length;
+            const allSelected = total > 0 && currentSyncState.selectedIndices.size === total;
+            if (allSelected) {
+                currentSyncState.selectedIndices.clear();
+            } else {
+                currentSyncState.selectedIndices = new Set(currentSyncState.tracks.map(t => t.index));
+            }
+            renderPlaylistTracks();
+        });
+    }
+
+    if (btnSyncSelected) {
+        btnSyncSelected.addEventListener('click', async () => {
+            const selectedTracks = currentSyncState.tracks.filter(t => currentSyncState.selectedIndices.has(t.index));
+            if (!selectedTracks.length) {
+                playlistSyncStatus.textContent = 'Select at least one track to sync.';
+                return;
+            }
+
+            stopPolling();
+            currentSyncState.jobId = null;
+            currentSyncState.hasTriggeredDownloads = false;
+            setControlsBusy(true);
+            if (playlistProgressWrap) playlistProgressWrap.classList.remove('hidden');
+            if (playlistProgressFill) playlistProgressFill.style.width = '5%';
+            renderPlaylistTracks();
+
+            playlistSyncStatus.textContent = `Starting sync for ${selectedTracks.length} selected track(s)...`;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/download`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        url: currentSyncState.url,
+                        playlist_name: currentSyncState.playlistName,
+                        tracks: selectedTracks,
+                    }),
+                });
+                const job = await response.json();
+                if (!response.ok) throw new Error(job.detail || 'Could not start sync job.');
+
+                currentSyncState.jobId = job.job_id;
+                await pollSyncJob(job.job_id);
+                if (currentSyncState.isSyncing) {
+                    currentSyncState.pollTimer = setInterval(() => pollSyncJob(job.job_id), 800);
+                }
+            } catch (error) {
+                setControlsBusy(false);
+                playlistSyncStatus.textContent = error.message || 'Failed to start sync.';
+                renderPlaylistTracks();
+            }
         });
     }
 });

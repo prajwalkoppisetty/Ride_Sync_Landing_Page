@@ -9,12 +9,15 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
-    <!-- CSS Stylesheet -->
-    <link rel="stylesheet" href="styles.css">
+    <!-- CSS Stylesheet with Cache Busting -->
+    <link rel="stylesheet" href="styles.css?v=3.1">
 </head>
 <body>
+
+    <!-- Global Top Reading Scroll Bar -->
+    <div class="scroll-progress-global" id="scrollProgressGlobal"></div>
 
     <!-- Header / Navbar -->
     <header class="navbar-header" id="top">
@@ -33,9 +36,9 @@
 
             <nav class="nav-links" id="navLinks">
                 <a href="#features">Features</a>
-                <a href="#how-it-works">How It Works</a>
                 <a href="#simulator">Live Sandbox</a>
                 <a href="#bandwidth">Bandwidth Calculator</a>
+                <a href="#how-it-works">How It Works</a>
                 <a href="#architecture">Tech Stack</a>
             </nav>
 
@@ -52,12 +55,12 @@
     <!-- Hero Section -->
     <section class="hero-section">
         <div class="container hero-container">
-            <div class="hero-content">
+            <div class="hero-content" data-reveal="fade-right">
                 <div class="hero-badge">
                     <span class="badge-dot"></span>
                     <span>Always-On Voice Intercom + Synchronized Local Music</span>
                 </div>
-                <h1 class="hero-title">Ride Connected.<br><span class="highlight-text">Zero Data Waste.</span></h1>
+                <h1 class="hero-title">Ride Connected.<br><span class="highlight-text animated-gradient">Zero Data Waste.</span></h1>
                 <p class="hero-description">
                     RideSync turns your group's phones into a low-bandwidth walkie-talkie intercom paired with pre-synced local music. No streaming buffer, no paid subscriptions, and resilient to patchy mobile signal.
                 </p>
@@ -90,80 +93,72 @@
                 </div>
             </div>
 
-            <!-- Hero Interactive Preview Card -->
-            <div class="hero-preview-wrapper">
+            <!-- Hero Phone Mockup Preview Card -->
+            <div class="hero-preview-wrapper" data-reveal="fade-left">
                 <div class="preview-card-glow"></div>
-                <div class="hero-preview-card">
-                    <div class="preview-header">
-                        <div class="room-pill">
-                            <span class="pulse-indicator green"></span>
-                            <span>ROOM: <strong>RD7X2K</strong></span>
-                        </div>
-                        <div class="signal-pill" id="heroSignalBadge">
-                            <span class="signal-bars green"><i></i><i></i><i></i><i></i></span>
-                            <span id="heroBitrateText">Opus 32 kbps</span>
-                        </div>
-                    </div>
-
-                    <!-- Voice Intercom Status Box -->
-                    <div class="intercom-active-box">
-                        <div class="intercom-left">
-                            <div class="intercom-icon-glow">
-                                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                <div class="hero-preview-card with-bg-image hover-card">
+                    <div class="hero-img-overlay" style="background-image: url('assets/hero_bg.png');"></div>
+                    <div class="hero-card-glass-content">
+                        <div class="preview-header">
+                            <div class="room-pill">
+                                <span class="pulse-indicator green"></span>
+                                <span>SESSION: <strong>RD7X2K</strong></span>
                             </div>
-                            <div class="intercom-info">
-                                <span class="intercom-title">Group Voice Channel (SFU)</span>
-                                <span class="intercom-subtitle" id="heroSpeakersCount">4 Riders Speaking Live</span>
-                            </div>
-                        </div>
-                        <div class="visualizer-mini-container">
-                            <canvas id="heroMiniVisualizer" width="80" height="32"></canvas>
-                        </div>
-                    </div>
-
-                    <!-- Synchronized Music Player Card -->
-                    <div class="music-synced-card">
-                        <div class="music-card-top">
-                            <div class="album-art-sim">
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/></svg>
-                            </div>
-                            <div class="track-details">
-                                <span class="track-tag">LOCAL CACHE PLAYBACK</span>
-                                <h4 class="track-title" id="heroTrackTitle">Neon Highway - Synthwave</h4>
-                                <span class="authority-badge">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-2 5l9-11h-6l2-7l-9 11h6z"/></svg>
-                                    Authority: <strong id="heroAuthorityName">Alex (Admin)</strong>
-                                </span>
+                            <div class="signal-pill" id="heroSignalBadge">
+                                <span class="signal-bars green"><i></i><i></i><i></i><i></i></span>
+                                <span id="heroBitrateText">Opus 32 kbps</span>
                             </div>
                         </div>
 
-                        <div class="progress-bar-container">
-                            <div class="progress-bar-fill" id="heroProgressFill" style="width: 42%;"></div>
-                        </div>
-                        <div class="progress-time">
-                            <span id="heroCurrentTime">01:42</span>
-                            <span id="heroTotalTime">03:58</span>
-                        </div>
-
-                        <div class="volume-dual-row">
-                            <div class="volume-slider-item">
-                                <span>Voice Volume</span>
-                                <input type="range" min="0" max="100" value="85" class="custom-range" id="heroVoiceVol">
+                        <!-- Voice Intercom Status Box -->
+                        <div class="intercom-active-box">
+                            <div class="intercom-left">
+                                <div class="intercom-icon-glow">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                                </div>
+                                <div class="intercom-info">
+                                    <span class="intercom-title">Group Intercom (SFU)</span>
+                                    <span class="intercom-subtitle" id="heroSpeakersCount">4 Riders Speaking Live</span>
+                                </div>
                             </div>
-                            <div class="volume-slider-item">
-                                <span>Music Volume</span>
-                                <input type="range" min="0" max="100" value="60" class="custom-range" id="heroMusicVol">
+                            <div class="visualizer-mini-container">
+                                <canvas id="heroMiniVisualizer" width="80" height="32"></canvas>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="riders-avatars-bar">
-                        <span class="avatars-label">Active Riders:</span>
-                        <div class="avatar-stack">
-                            <div class="avatar speaking" title="Alex (Admin - DJ Authority)">A</div>
-                            <div class="avatar speaking" title="Prajwal (You)">P</div>
-                            <div class="avatar" title="Sarah">S</div>
-                            <div class="avatar" title="Marcus">M</div>
+                        <!-- Synchronized Music Player Card -->
+                        <div class="music-synced-card">
+                            <div class="music-card-top">
+                                <div class="album-art-sim">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><line x1="12" y1="2" x2="12" y2="4"/></svg>
+                                </div>
+                                <div class="track-details">
+                                    <span class="track-tag">PRE-SYNCED LOCAL PLAYBACK</span>
+                                    <h4 class="track-title" id="heroTrackTitle">Neon Highway - Synthwave</h4>
+                                    <span class="authority-badge">
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15l-2 5l9-11h-6l2-7l-9 11h6z"/></svg>
+                                        Authority: <strong id="heroAuthorityName">Alex (Admin)</strong>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="heroProgressFill" style="width: 42%;"></div>
+                            </div>
+                            <div class="progress-time">
+                                <span id="heroCurrentTime">01:42</span>
+                                <span id="heroTotalTime">03:58</span>
+                            </div>
+                        </div>
+
+                        <div class="riders-avatars-bar">
+                            <span class="avatars-label">Active Group:</span>
+                            <div class="avatar-stack">
+                                <div class="avatar speaking" title="Alex (DJ Authority)">A</div>
+                                <div class="avatar speaking" title="Prajwal (You)">P</div>
+                                <div class="avatar" title="Sarah">S</div>
+                                <div class="avatar" title="Marcus">M</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -171,17 +166,54 @@
         </div>
     </section>
 
-    <!-- Problem vs Solution Section -->
-    <section class="section problem-solution-section" id="features">
+    <!-- Core Features Grid Section -->
+    <section class="section features-highlights-section" id="features">
         <div class="container">
-            <div class="section-header text-center">
+            <div class="section-header text-center" data-reveal="fade-up">
+                <span class="sub-heading">KEY CAPABILITIES</span>
+                <h2 class="section-title">Built for motion, group sync, & zero friction</h2>
+                <p class="section-subtitle">Everything group riders need to talk and share music without pulling out a phone or burning mobile data.</p>
+            </div>
+
+            <div class="features-4grid">
+                <div class="feat-grid-card hover-card" data-reveal="fade-up" data-delay="100">
+                    <div class="feat-grid-icon">🎙️</div>
+                    <h3>Adaptive Opus Intercom</h3>
+                    <p>Continuous WebRTC group voice call routed through an SFU media server. Bitrate steps between 12–48 kbps based on live signal.</p>
+                </div>
+
+                <div class="feat-grid-card hover-card" data-reveal="fade-up" data-delay="200">
+                    <div class="feat-grid-icon">🎵</div>
+                    <h3>Local Cached Music Sync</h3>
+                    <p>Audio files are pre-downloaded over Wi-Fi ahead of time. During the ride, devices play locally with tiny timestamp control signals.</p>
+                </div>
+
+                <div class="feat-grid-card hover-card" data-reveal="fade-up" data-delay="300">
+                    <div class="feat-grid-icon">👑</div>
+                    <h3>Single Authority Control</h3>
+                    <p>Only one designated rider controls playback actions at a time. The admin can reassign DJ authority anytime to prevent multi-person aux chaos.</p>
+                </div>
+
+                <div class="feat-grid-card hover-card" data-reveal="fade-up" data-delay="400">
+                    <div class="feat-grid-icon">📡</div>
+                    <h3>Mountain Tunnel Resilience</h3>
+                    <p>Brief mobile signal drops won't stop music playback because audio runs locally. Voice intercom automatically resumes via ICE restart.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Problem vs Solution Section -->
+    <section class="section problem-solution-section">
+        <div class="container">
+            <div class="section-header text-center" data-reveal="fade-up">
                 <span class="sub-heading">THE PROBLEM & OUR SOLUTION</span>
-                <h2 class="section-title">Built specifically for motion,<br>weak connectivity, and zero-friction rides.</h2>
+                <h2 class="section-title">Why Existing Options Fall Short</h2>
             </div>
 
             <div class="comparison-grid">
                 <!-- Traditional Call Apps -->
-                <div class="comparison-card traditional-card">
+                <div class="comparison-card traditional-card hover-card" data-reveal="fade-right">
                     <div class="card-badge badge-danger">Traditional Call Apps (Discord / WhatsApp)</div>
                     <ul class="comparison-list">
                         <li>
@@ -204,7 +236,7 @@
                 </div>
 
                 <!-- RideSync Solution -->
-                <div class="comparison-card ridesync-card">
+                <div class="comparison-card ridesync-card hover-card" data-reveal="fade-left">
                     <div class="card-badge badge-success">RideSync Solution</div>
                     <ul class="comparison-list">
                         <li>
@@ -232,13 +264,13 @@
     <!-- Interactive Live Sandbox / Simulator Section -->
     <section class="section simulator-section" id="simulator">
         <div class="container">
-            <div class="section-header text-center">
-                <span class="sub-heading">INTERACTIVE DEMO</span>
+            <div class="section-header text-center" data-reveal="fade-up">
+                <span class="sub-heading">INTERACTIVE AUDIO SANDBOX</span>
                 <h2 class="section-title">Test the RideSync Dual-Channel Simulator</h2>
-                <p class="section-subtitle">Experience how voice intercom, local music sync, authority delegation, and adaptive bitrate behave live.</p>
+                <p class="section-subtitle">Experience how voice intercom, local music sync, authority delegation, and audio tones behave live.</p>
             </div>
 
-            <div class="simulator-box">
+            <div class="simulator-box hover-card" data-reveal="zoom-in">
                 <div class="simulator-topbar">
                     <div class="sim-room-info">
                         <span class="sim-label">Active Session Code:</span>
@@ -368,13 +400,13 @@
     <!-- Bandwidth Savings Calculator Section -->
     <section class="section bandwidth-section" id="bandwidth">
         <div class="container">
-            <div class="section-header text-center">
+            <div class="section-header text-center" data-reveal="fade-up">
                 <span class="sub-heading">DATA SAVINGS CALCULATOR</span>
                 <h2 class="section-title">See how much mobile data your group saves</h2>
                 <p class="section-subtitle">Calculate real-time network consumption during group rides.</p>
             </div>
 
-            <div class="calculator-card">
+            <div class="calculator-card hover-card" data-reveal="zoom-in">
                 <div class="calc-inputs-col">
                     <div class="input-group">
                         <div class="label-row">
@@ -422,16 +454,17 @@
         </div>
     </section>
 
-    <!-- 8-Step Interactive Journey Section -->
+    <!-- REDESIGNED 8-STEP WORKFLOW SHOWCASE SECTION -->
     <section class="section how-it-works-section" id="how-it-works">
         <div class="container">
-            <div class="section-header text-center">
-                <span class="sub-heading">STEP-BY-STEP WORKFLOW</span>
+            <div class="section-header text-center" data-reveal="fade-up">
+                <span class="sub-heading">INTERACTIVE WORKFLOW SHOWCASE</span>
                 <h2 class="section-title">How RideSync Works on the Road</h2>
-                <p class="section-subtitle">Designed from the ground up for phone-in-pocket, earphones-in usability.</p>
+                <p class="section-subtitle">Click through each phase to inspect real-time connection state, pre-sync caching, and DJ handoffs.</p>
             </div>
 
-            <div class="steps-stepper-container">
+            <div class="steps-stepper-container" data-reveal="fade-up">
+                <!-- Stepper Tabs -->
                 <div class="steps-nav-tabs" id="stepsTabs">
                     <button class="step-tab active" data-step="1">
                         <span class="tab-num">01</span>
@@ -467,14 +500,33 @@
                     </button>
                 </div>
 
-                <div class="step-content-display" id="stepContentBox">
-                    <div class="step-badge-icon" id="stepIconBox">🚀</div>
-                    <div class="step-details-text">
+                <!-- 2-Column Split Showcase Card -->
+                <div class="step-showcase-split-card hover-card" id="stepContentBox">
+                    <div class="step-col-left">
+                        <div class="step-num-badge" id="stepBadgeNum">PHASE 01</div>
                         <h3 class="step-heading" id="stepHeading">1. Starting a Ride Session</h3>
                         <p class="step-description" id="stepDesc">
                             The ride admin creates a ride session in seconds and receives a short, easy-to-read 6-character room code (e.g. RD7X2K). The admin is automatically granted initial music authority.
                         </p>
-                        <div class="step-tag-pill" id="stepTag">No account creation required</div>
+                        
+                        <ul class="step-highlights-list" id="stepBullets">
+                            <li>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>No user registration or paid accounts required</span>
+                            </li>
+                            <li>
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Admin automatically holds initial DJ music authority</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="step-col-right">
+                        <div class="step-widget-preview">
+                            <div class="widget-icon-large" id="stepWidgetIcon">🚀</div>
+                            <h4 class="widget-title" id="stepWidgetTitle">Session Host Initialized</h4>
+                            <span class="widget-pill-tag" id="stepWidgetTag">ROOM CODE: RD7X2K</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -484,13 +536,13 @@
     <!-- Architecture & Tech Stack Section -->
     <section class="section architecture-section" id="architecture">
         <div class="container">
-            <div class="section-header text-center">
+            <div class="section-header text-center" data-reveal="fade-up">
                 <span class="sub-heading">TECHNICAL ARCHITECTURE</span>
                 <h2 class="section-title">Engineered for Performance & Scalability</h2>
             </div>
 
             <div class="tech-grid">
-                <div class="tech-card">
+                <div class="tech-card hover-card" data-reveal="fade-up" data-delay="100">
                     <div class="tech-icon">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
                     </div>
@@ -498,7 +550,7 @@
                     <p>Single upload connection per rider via LiveKit/mediasoup instead of heavy peer-to-peer mesh. Reduces battery drain and scales cleanly to large groups.</p>
                 </div>
 
-                <div class="tech-card">
+                <div class="tech-card hover-card" data-reveal="fade-up" data-delay="200">
                     <div class="tech-icon">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
                     </div>
@@ -506,7 +558,7 @@
                     <p>Real-time network monitoring adjusts voice bitrate automatically between 12 and 48 kbps based on packet loss and round-trip time (RTT).</p>
                 </div>
 
-                <div class="tech-card">
+                <div class="tech-card hover-card" data-reveal="fade-up" data-delay="300">
                     <div class="tech-icon">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
                     </div>
@@ -514,7 +566,7 @@
                     <p>Ultra-lightweight WebSockets channel for room membership, authority delegation, and millisecond-accurate track start timestamps.</p>
                 </div>
 
-                <div class="tech-card">
+                <div class="tech-card hover-card" data-reveal="fade-up" data-delay="400">
                     <div class="tech-icon">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
                     </div>
@@ -524,7 +576,7 @@
             </div>
 
             <!-- Bandwidth Breakdown Table -->
-            <div class="bandwidth-table-wrapper">
+            <div class="bandwidth-table-wrapper hover-card" data-reveal="fade-up">
                 <h3 class="table-title">Network & Bandwidth Profile</h3>
                 <table class="custom-table">
                     <thead>
@@ -569,28 +621,28 @@
     <!-- Target Audience Section -->
     <section class="section audience-section">
         <div class="container">
-            <div class="section-header text-center">
+            <div class="section-header text-center" data-reveal="fade-up">
                 <span class="sub-heading">DESIGNED FOR MOVEMENT</span>
                 <h2 class="section-title">Who is RideSync Built For?</h2>
             </div>
 
             <div class="audience-grid">
-                <div class="audience-card">
+                <div class="audience-card hover-card" data-reveal="fade-up" data-delay="100">
                     <div class="audience-emoji">🚴</div>
                     <h3>Cycling Clubs & Peloton Groups</h3>
                     <p>Coordinate pace calls, warn about upcoming road hazards, and enjoy shared music without pulling out your phone.</p>
                 </div>
-                <div class="audience-card">
+                <div class="audience-card hover-card" data-reveal="fade-up" data-delay="200">
                     <div class="audience-emoji">🏍️</div>
                     <h3>Motorcycle Convoys</h3>
                     <p>Clear helmet intercom communication with synchronized audio background. No bluetooth pairing nightmare between brands.</p>
                 </div>
-                <div class="audience-card">
+                <div class="audience-card hover-card" data-reveal="fade-up" data-delay="300">
                     <div class="audience-emoji">🏎️</div>
                     <h3>Road-Trip Car Fleets</h3>
                     <p>Multiple cars traveling together stay synced on the same playlist with instantaneous push-free voice chat.</p>
                 </div>
-                <div class="audience-card">
+                <div class="audience-card hover-card" data-reveal="fade-up" data-delay="400">
                     <div class="audience-emoji">⛰️</div>
                     <h3>Trail Explorers & Backcountry</h3>
                     <p>Keep listening to cached tracks when cell signal drops to 1 bar in valleys or remote mountain paths.</p>
@@ -602,13 +654,52 @@
     <!-- Bottom CTA Banner -->
     <section class="cta-banner-section">
         <div class="container">
-            <div class="cta-banner-box">
+            <div class="cta-banner-box hover-card" data-reveal="zoom-in">
                 <h2>Ready to Ride Sync'd?</h2>
                 <p>Start a room in seconds or join an existing session code with your fellow riders.</p>
                 <div class="cta-banner-btns">
                     <button class="btn btn-primary btn-lg" id="btnBannerStart">Start a Ride Session</button>
                     <button class="btn btn-secondary btn-lg" id="btnBannerJoin">Join Session Code</button>
                 </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Playlist / Track Link Sync Section -->
+    <section class="section local-library-section" id="local-library">
+        <div class="container">
+            <div class="section-header text-center">
+                <span class="sub-heading">PLAYLIST &amp; AUDIO SYNC</span>
+                <h2 class="section-title">Paste a Link &amp; Sync Tracks</h2>
+                <p class="section-subtitle">Paste a Spotify playlist, album, track, or YouTube link. Review the tracks returned by the Python backend, pick what you want, and click Sync to download them.</p>
+            </div>
+            <div class="local-library-card">
+                <form id="playlistLinkForm" class="local-track-upload-form">
+                    <label for="playlistUrlInput" class="local-track-label">Paste playlist or track link here</label>
+                    <input id="playlistUrlInput" name="url" type="url" required placeholder="https://open.spotify.com/playlist/... or album / track / YouTube URL" class="custom-input">
+                    <button type="submit" class="btn btn-primary" id="btnFetchPlaylist">Fetch Tracks</button>
+                </form>
+
+                <p id="playlistSyncStatus" class="local-track-status" role="status" aria-live="polite">Paste a playlist or track link above to load available songs.</p>
+
+                <div id="playlistProgressWrap" class="sync-progress-wrap hidden" aria-hidden="true">
+                    <div class="sync-progress-track">
+                        <div id="playlistProgressFill" class="sync-progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div id="playlistToolbar" class="playlist-toolbar hidden">
+                    <div class="playlist-meta">
+                        <strong id="playlistMetaTitle">Playlist</strong>
+                        <span id="playlistSelectedCount">0 selected</span>
+                    </div>
+                    <div class="playlist-actions">
+                        <button type="button" class="btn btn-outline btn-sm" id="btnToggleSelectAll">Deselect All</button>
+                        <button type="button" class="btn btn-primary btn-sm" id="btnSyncSelected">Sync</button>
+                    </div>
+                </div>
+
+                <div id="playlistTrackList" class="local-track-list" aria-live="polite"></div>
             </div>
         </div>
     </section>
@@ -628,7 +719,7 @@
                     <a href="#features">Features</a>
                     <a href="#simulator">Simulator</a>
                     <a href="#bandwidth">Calculator</a>
-                    <a href="#architecture">Tech Stack</a>
+                    <a href="#how-it-works">How It Works</a>
                 </div>
                 <div class="link-col">
                     <h4>Technology</h4>
@@ -688,7 +779,7 @@
         </div>
     </div>
 
-    <!-- JavaScript File -->
-    <script src="app.js"></script>
+    <!-- JavaScript File with Cache Busting -->
+    <script src="app.js?v=3.3"></script>
 </body>
 </html>
