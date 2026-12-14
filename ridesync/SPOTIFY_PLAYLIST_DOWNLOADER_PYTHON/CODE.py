@@ -137,7 +137,7 @@ def run_ytdlp(
 ) -> bool:
     """Invoke yt-dlp with safe argument quoting and fast audio extraction."""
     cmd = [
-        "yt-dlp",
+        sys.executable, "-m", "yt_dlp",
         target,
         "-x", "--audio-format", "mp3", "--audio-quality", "2",
         "--retries", "3", "--fragment-retries", "3",

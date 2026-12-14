@@ -1,5 +1,6 @@
 import streamlit as st
 import subprocess
+import sys
 import os
 import json
 import io
@@ -62,7 +63,7 @@ def download_with_spotdl(playlist_url, output_folder, quality):
 # === FUNCTION: yt-dlp fallback (ytsearch5) ===
 def fallback_download_ytdlp(search_query, output_folder):
     command = [
-        "yt-dlp",
+        sys.executable, "-m", "yt_dlp",
         f"ytsearch5:{search_query} audio",
         "-x", "--audio-format", "mp3",
         "--match-filter", "duration < 600",

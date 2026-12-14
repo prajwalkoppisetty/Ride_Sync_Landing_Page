@@ -7,6 +7,7 @@ import time
 import shutil
 import subprocess
 import tempfile
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -25,6 +26,7 @@ try:
         parse_spotify_resource,
         run_ytdlp,
     )
+    from .room_server import auth_router, channel_router, init_db, ws_router
 except ImportError:
     from CODE import (
         download_single_track,
@@ -33,6 +35,7 @@ except ImportError:
         parse_spotify_resource,
         run_ytdlp,
     )
+    from room_server import auth_router, channel_router, init_db, ws_router
 
 # Reconfigure stdout/stderr to UTF-8 to prevent Windows encoding errors
 if hasattr(sys.stdout, "reconfigure"):
@@ -40,11 +43,21 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding='utf-8')
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
 app = FastAPI(
     title="RideSync Downloader API",
-    description="High-Speed Spotify Playlist & Audio Downloader API for RideSync",
-    version="1.1.0"
+    description="High-Speed Spotify Playlist & Audio Downloader API + Room Sync Server for RideSync",
+    version="1.2.0",
+    lifespan=lifespan,
 )
+
+app.include_router(auth_router)
+app.include_router(channel_router)
+app.include_router(ws_router)
 
 # Enable CORS for local development (including file:// or Live Server -> 127.0.0.1:8000)
 app.add_middleware(
@@ -58,7 +71,7 @@ app.add_middleware(
 # In-memory job state store
 jobs_db: Dict[str, Dict[str, Any]] = {}
 DOWNLOAD_ROOT = os.path.join(tempfile.gettempdir(), "ridesync-downloader")
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 LOCAL_MEDIA_ROOT = os.path.join(tempfile.gettempdir(), "ridesync-local-library")
 LOCAL_AUDIO_EXTENSIONS = {".mp3", ".m4a", ".aac", ".wav", ".flac", ".ogg", ".opus", ".wma"}
 MAX_LOCAL_FILE_BYTES = 250 * 1024 * 1024
@@ -144,7 +157,7 @@ def extract_tracks_from_url(raw_url: str) -> Dict[str, Any]:
     # Non-Spotify links (e.g. YouTube video or playlist)
     try:
         proc = subprocess.run(
-            ["yt-dlp", "--flat-playlist", "--dump-single-json", "--no-warnings", clean_link],
+            [sys.executable, "-m", "yt_dlp", "--flat-playlist", "--dump-single-json", "--no-warnings", clean_link],
             capture_output=True,
             text=True,
             timeout=25,
@@ -319,15 +332,24 @@ NO_CACHE_HEADERS = {"Cache-Control": "no-store"}
 
 @app.get("/")
 def read_root():
-    return FileResponse(PROJECT_ROOT / "index.html", headers=NO_CACHE_HEADERS)
+    index_path = PROJECT_ROOT / "index.html"
+    if index_path.is_file():
+        return FileResponse(index_path, headers=NO_CACHE_HEADERS)
+    return {"service": "RideSync API", "status": "ok"}
 
 @app.get("/styles.css")
 def serve_stylesheet():
-    return FileResponse(PROJECT_ROOT / "styles.css", media_type="text/css", headers=NO_CACHE_HEADERS)
+    css_path = PROJECT_ROOT / "styles.css"
+    if not css_path.is_file():
+        raise HTTPException(status_code=404, detail="Stylesheet not found.")
+    return FileResponse(css_path, media_type="text/css", headers=NO_CACHE_HEADERS)
 
 @app.get("/app.js")
 def serve_app_script():
-    return FileResponse(PROJECT_ROOT / "app.js", media_type="application/javascript", headers=NO_CACHE_HEADERS)
+    js_path = PROJECT_ROOT / "app.js"
+    if not js_path.is_file():
+        raise HTTPException(status_code=404, detail="App script not found.")
+    return FileResponse(js_path, media_type="application/javascript", headers=NO_CACHE_HEADERS)
 
 @app.post("/api/library/tracks")
 async def upload_local_tracks(files: List[UploadFile] = File(...)):
@@ -487,8 +509,12 @@ def download_zip(job_id: str):
         media_type="application/zip"
     )
 
-app.mount("/assets", StaticFiles(directory=str(PROJECT_ROOT / "assets")), name="assets")
+assets_dir = PROJECT_ROOT / "assets"
+if assets_dir.is_dir():
+    app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000, reload=False)
+    host = os.environ.get("RIDESYNC_HOST", "127.0.0.1")
+    port = int(os.environ.get("RIDESYNC_PORT", "8000"))
+    uvicorn.run(app, host=host, port=port, reload=False)
